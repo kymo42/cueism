@@ -6,13 +6,20 @@ import SavingsTicker from "../components/SavingsTicker.astro";
 import PoolHero from "../components/PoolHero.astro";
 import { getPostImageSrc, getPostIntro } from "../utils/post-format";
 import { getShorts } from "../utils/shorts";
+import { formatSeriesTitle, getPubCompVideos } from "../utils/series";
 
 const { entries: posts, cacheHint } = await getEmDashCollection("posts", {
 	orderBy: { created_at: "desc" },
 });
 Astro.cache.set(cacheHint);
 
-const latestShorts = (await getShorts(Astro.locals)).slice(0, 4);
+const [pubComp, allShorts] = await Promise.all([
+	getPubCompVideos(Astro.locals, 4),
+	getShorts(Astro.locals),
+]);
+const latestPubComp = pubComp.items;
+const pubCompPlaylistUrl = pubComp.playlistUrl;
+const latestShorts = allShorts.slice(0, 4);
 
 const normalizedPosts = posts;
 ---
@@ -31,6 +38,52 @@ const normalizedPosts = posts;
 	</PoolHero>
 
 	<SavingsTicker />
+
+	{
+		latestPubComp.length > 0 && (
+			<section class="pub-comp-section">
+				<div class="section-header">
+					<h2>The $100 Pub Comp</h2>
+					<a
+						href={pubCompPlaylistUrl}
+						target="_blank"
+						rel="noopener noreferrer"
+						class="section-more"
+					>
+						Watch all episodes →
+					</a>
+				</div>
+				<div class="home-series-grid">
+					{latestPubComp.map((video) => {
+						const { title, episode } = formatSeriesTitle(video.title);
+						return (
+							<article class="card">
+								<div
+									class="card-image home-video-thumb"
+									data-video-id={video.videoId}
+									role="button"
+									tabindex="0"
+									aria-label={`Play ${video.title}`}
+								>
+									<img
+										src={video.thumbnailUrl}
+										alt={video.title}
+										loading="lazy"
+										onerror={`this.onerror=null;this.src='https://i.ytimg.com/vi/${video.videoId}/hqdefault.jpg'`}
+									/>
+									{episode && <span class="series-ep-badge">{episode}</span>}
+									<span class="home-short-play" aria-hidden="true">▶</span>
+								</div>
+								<div class="card-content">
+									<h3 title={video.title}>{title}</h3>
+								</div>
+							</article>
+						);
+					})}
+				</div>
+			</section>
+		)
+	}
 
 	<section>
 		<h2>Latest Posts</h2>
@@ -87,10 +140,37 @@ const normalizedPosts = posts;
 </Base>
 
 <style>
+	.section-header {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: var(--spacing-sm);
+		margin-bottom: var(--spacing-sm);
+		flex-wrap: wrap;
+	}
+
+	.section-header h2 {
+		margin-bottom: 0;
+	}
+
+	.section-more {
+		font-size: 0.9rem;
+		font-weight: 500;
+		white-space: nowrap;
+	}
+
+	.home-series-grid,
 	.home-shorts-grid {
 		display: grid;
 		grid-template-columns: repeat(4, minmax(0, 1fr));
 		gap: var(--spacing-md);
+	}
+
+	.home-video-thumb {
+		aspect-ratio: 16 / 9;
+		position: relative;
+		cursor: pointer;
+		background: #000;
 	}
 
 	.home-short-thumb {
@@ -100,11 +180,26 @@ const normalizedPosts = posts;
 		background: #000;
 	}
 
+	.home-video-thumb img,
 	.home-short-thumb img {
 		width: 100%;
 		height: 100%;
 		object-fit: cover;
 		display: block;
+	}
+
+	.series-ep-badge {
+		position: absolute;
+		top: 0.5rem;
+		left: 0.5rem;
+		padding: 0.15rem 0.5rem;
+		border-radius: var(--radius-sm);
+		background: rgba(0, 0, 0, 0.78);
+		color: #fff;
+		font-size: 0.75rem;
+		font-weight: 600;
+		letter-spacing: 0.02em;
+		pointer-events: none;
 	}
 
 	.home-short-play {
@@ -121,6 +216,7 @@ const normalizedPosts = posts;
 
 	/* Same :global() reason as shorts.astro: the player iframe is created in JS
 	   without Astro's scoped-style attribute, so a scoped selector never matches. */
+	.home-video-thumb :global(iframe),
 	.home-short-thumb :global(iframe) {
 		position: absolute;
 		inset: 0;
@@ -130,8 +226,15 @@ const normalizedPosts = posts;
 	}
 
 	@media (max-width: 900px) {
+		.home-series-grid,
 		.home-shorts-grid {
 			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+
+	@media (max-width: 520px) {
+		.home-series-grid {
+			grid-template-columns: 1fr;
 		}
 	}
 </style>
@@ -139,21 +242,31 @@ const normalizedPosts = posts;
 <script>
 	// Tap a thumbnail to play it in place (same pattern as the desktop grid on
 	// /shorts). Fresh nodes get fresh listeners on every astro:page-load.
-	function setupHomeShorts(): void {
-		document.querySelectorAll<HTMLElement>(".home-short-thumb").forEach((thumb) => {
-			thumb.addEventListener("click", () => {
-				const videoId = thumb.dataset.videoId;
-				if (!videoId || thumb.querySelector("iframe")) return;
-				const iframe = document.createElement("iframe");
-				iframe.src = `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0`;
-				iframe.allow = "accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture";
-				iframe.allowFullscreen = true;
-				iframe.title = thumb.querySelector("img")?.alt ?? "YouTube Short";
-				thumb.innerHTML = "";
-				thumb.appendChild(iframe);
-			});
-		});
+	function activateVideoThumb(thumb: HTMLElement): void {
+		const videoId = thumb.dataset.videoId;
+		if (!videoId || thumb.querySelector("iframe")) return;
+		const iframe = document.createElement("iframe");
+		iframe.src = `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0`;
+		iframe.allow = "accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture";
+		iframe.allowFullscreen = true;
+		iframe.title = thumb.querySelector("img")?.alt ?? "YouTube Video";
+		thumb.innerHTML = "";
+		thumb.appendChild(iframe);
 	}
 
-	document.addEventListener("astro:page-load", setupHomeShorts);
+	function setupHomeVideos(): void {
+		document
+			.querySelectorAll<HTMLElement>(".home-video-thumb, .home-short-thumb")
+			.forEach((thumb) => {
+				thumb.addEventListener("click", () => activateVideoThumb(thumb));
+				thumb.addEventListener("keydown", (event) => {
+					if (event.key === "Enter" || event.key === " ") {
+						event.preventDefault();
+						activateVideoThumb(thumb);
+					}
+				});
+			});
+	}
+
+	document.addEventListener("astro:page-load", setupHomeVideos);
 </script>
