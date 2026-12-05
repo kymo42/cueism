@@ -442,9 +442,9 @@ export default function VoiceConcierge({
 	}, [disconnect]);
 
 	const triggerLabel =
-		mode === "product" ? "Ask about this product" : "Cueism Voice Concierge";
+		mode === "product" ? "Ask about this product" : "helpy";
 	const headerTitle =
-		mode === "product" && productTitle ? `Ask about ${productTitle}` : "Cueism Concierge";
+		mode === "product" && productTitle ? `Ask about ${productTitle}` : "helpy";
 	const headerSubtitle =
 		mode === "product"
 			? "Live voice Q&A — sizing, colours, NFC & shipping"
