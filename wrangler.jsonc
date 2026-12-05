@@ -6,6 +6,18 @@
 	"compatibility_flags": [
 		"nodejs_compat"
 	],
+	"routes": [
+		{
+			"pattern": "cueism.com",
+			"zone_name": "cueism.com",
+			"custom_domain": true
+		},
+		{
+			"pattern": "www.cueism.com",
+			"zone_name": "cueism.com",
+			"custom_domain": true
+		}
+	],
 	"d1_databases": [
 		{
 			"binding": "DB",

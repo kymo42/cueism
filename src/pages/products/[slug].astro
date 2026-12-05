@@ -3,6 +3,7 @@ import { getEmDashEntry } from "emdash";
 import { Image, PortableText } from "emdash/ui";
 import Base from "../../layouts/Base.astro";
 import ProductPurchase from "../../components/ProductPurchase";
+import VoiceConcierge from "../../components/VoiceConcierge";
 import Breadcrumbs from "../../components/Breadcrumbs.astro";
 import {
 	getBasePrice,
@@ -543,4 +544,10 @@ const productJsonLd = buildProduct(product, Astro.url.origin);
 			showGalleryPersonalization(customEvent.detail && customEvent.detail.personalization);
 		});
 	</script>
+	<VoiceConcierge
+		client:idle
+		mode="product"
+		productSlug={productKey}
+		productTitle={product.data.title}
+	/>
 </Base>

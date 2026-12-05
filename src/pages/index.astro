@@ -4,6 +4,7 @@ import Base from "../layouts/Base.astro";
 import PostCardImage from "../components/PostCardImage";
 import SavingsTicker from "../components/SavingsTicker.astro";
 import PoolHero from "../components/PoolHero.astro";
+import VoiceConcierge from "../components/VoiceConcierge";
 import { getPostImageSrc, getPostIntro } from "../utils/post-format";
 import { getShorts } from "../utils/shorts";
 import { formatSeriesTitle, getPubCompVideos } from "../utils/series";
@@ -137,6 +138,7 @@ const normalizedPosts = posts;
 			</section>
 		)
 	}
+	<VoiceConcierge client:idle mode="concierge" />
 </Base>
 
 <style>

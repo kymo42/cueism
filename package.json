@@ -19,6 +19,7 @@
 		"@astrojs/react": "^5.0.0",
 		"@cueism/plugin-youtube-shorts": "*",
 		"@emdash-cms/cloudflare": "^0.27.0",
+		"@google/genai": "^3.7.0",
 		"@nanostores/react": "^1.1.0",
 		"astro": "^6.1.2",
 		"emdash": "^0.27.0",
