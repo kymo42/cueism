@@ -34,12 +34,9 @@ export const PRODUCT_IMAGE_META_BY_SRC: Record<
 		alt: "Open White Rac9safe showing Turtle Rack template and magnetic lock alongside Black Rac9safe",
 		color: "white",
 	},
-	"/products/racksafe9_colors.jpg": {
-		alt: "Rac9safe in Orange, Black, and White colour options",
-	},
-	"/products/racksafe9_3.jpg": {
-		alt: "Rac9safe in Orange and Black with custom Cueism text personalization",
-		color: "orange",
+	"/products/racksafe9_text_custom.jpg": {
+		alt: "Rac9safe in Black with custom text personalization on blue pool cloth",
+		color: "black",
 		personalization: "text",
 	},
 	"/products/racksafe9_5.jpg": {
@@ -79,27 +76,27 @@ export const PRODUCT_IMAGE_META_BY_SRC: Record<
 		alt: "Open White and Black Safe9 magnetic rack holders showing internal Turtle Rack template and neodymium magnets",
 	},
 	"/products/safe9_6_blackwhite.jpg": {
-		alt: "Safe9 in Black and White clipped to cue case with ball-clasp tether",
+		alt: "Safe9 in Black and White with built-in RFID badges on blue pool cloth",
 		color: "black,white",
 	},
 	"/products/safe9_1_pink.jpg": {
-		alt: "Safe9 in Pink clipped to Mezz Cues case",
+		alt: "Safe9 in Pink with ball-clasp tether on blue pool cloth",
 		color: "pink",
 	},
 	"/products/safe9_2_blue.jpg": {
-		alt: "Safe9 in Blue clipped to cue case",
+		alt: "Safe9 in Blue with ball-clasp tether on blue pool cloth",
 		color: "blue",
 	},
 	"/products/safe9_3_grey.jpg": {
-		alt: "Safe9 in Grey clipped to cue case",
+		alt: "Safe9 in Grey with built-in RFID badge on blue pool cloth",
 		color: "grey",
 	},
 	"/products/safe9_4_yellow.jpg": {
-		alt: "Safe9 in Yellow clipped to cue case",
+		alt: "Safe9 in Yellow with built-in RFID badge on blue pool cloth",
 		color: "yellow",
 	},
 	"/products/safe9_5_green.jpg": {
-		alt: "Safe9 in Green clipped to cue case",
+		alt: "Safe9 in Green with built-in RFID badge on blue pool cloth",
 		color: "green",
 	},
 	// Amoeba
@@ -125,8 +122,7 @@ const CURATED_GALLERY_BY_SLUG: Record<string, string[]> = {
 	racksafe9: [
 		"/products/racksafe9_0_featured.jpg",
 		"/products/racksafe9_4.jpg",
-		"/products/racksafe9_colors.jpg",
-		"/products/racksafe9_3.jpg",
+		"/products/racksafe9_text_custom.jpg",
 		"/products/racksafe9_5.jpg",
 		"/products/racksafe9_2.jpg",
 		"/products/racksafe9_1.jpg",
@@ -290,9 +286,13 @@ const NO_PERSONALIZATION = new Set(["chalkable", "knuckles", "amoeba"]);
 const NO_COLOR = new Set<string>(["safe9"]);
 const COLOUR_REQUEST = new Set(["chalkable"]);
 const LOGO_UPLOAD = new Set(["chalkable"]);
-const REQUIRE_VARIANT = new Set(["safe9"]);
+const REQUIRE_VARIANT = new Set(["safe9", "racksafe9"]);
 const TRACK_STOCK_SLUGS = new Set(["safe9"]);
 const EMBEDDED_NFC_SLUGS = new Set(["safe9"]);
+
+const COLORS_BY_SLUG: Record<string, string[]> = {
+	racksafe9: ["white", "black"],
+};
 
 const NOGENN_COLOURS_BY_SLUG: Record<string, string[]> = {
 	amoeba: ["white", "black", "yellow", "blue"],
@@ -323,11 +323,13 @@ export function getProductCustomizationSummary(
 ): ProductCustomizationSummary {
 	const showColor = !NO_COLOR.has(slug);
 	const allowColourRequest = COLOUR_REQUEST.has(slug);
-	const colors = showColor
-		? allowColourRequest
-			? ["white", "black", "orange", "request"]
-			: ["white", "black", "orange"]
-		: [];
+	const colors = !showColor
+		? []
+		: COLORS_BY_SLUG[slug]
+			? COLORS_BY_SLUG[slug]
+			: allowColourRequest
+				? ["white", "black", "orange", "request"]
+				: ["white", "black", "orange"];
 	const nogennColours = NOGENN_COLOURS_BY_SLUG[slug] ?? [];
 	const requireVariant = REQUIRE_VARIANT.has(slug);
 	const trackStock = getTrackStock(data) || TRACK_STOCK_SLUGS.has(slug);
@@ -355,7 +357,10 @@ export function getProductCustomizationSummary(
 				type: "text",
 				label: "Custom Text",
 				surchargeAud: 5,
-				description: "Custom text printed on top (up to 6 characters).",
+				description:
+					slug === "racksafe9"
+						? "Custom text printed on top (no hard limit, though long names become impossible to fit/print cleanly — around 7 characters suggested)."
+						: "Custom text printed on top (up to 6 characters).",
 			},
 			{
 				type: "nfc",

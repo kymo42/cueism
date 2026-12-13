@@ -23,6 +23,7 @@ type ProductPurchaseProps = {
 	hasTextOption?: boolean;
 	hasNfcOption?: boolean;
 	nogennColours?: string[];
+	colors?: string[];
 	showColor?: boolean;
 	allowColourRequest?: boolean;
 	allowLogoUpload?: boolean;
@@ -107,6 +108,7 @@ export default function ProductPurchase({
 	hasTextOption = false,
 	hasNfcOption = false,
 	nogennColours = [],
+	colors,
 	showColor = true,
 	allowColourRequest = false,
 	allowLogoUpload = false,
@@ -120,7 +122,12 @@ export default function ProductPurchase({
 }: ProductPurchaseProps) {
 	const hasVariants = variants.length > 0;
 	const hasNogenn = nogennColours.length > 0;
-	const colourOptions = allowColourRequest ? ['white', 'black', 'orange', 'request'] : ['white', 'black', 'orange'];
+	const colourOptions =
+		colors && colors.length > 0
+			? colors
+			: allowColourRequest
+				? ['white', 'black', 'orange', 'request']
+				: ['white', 'black', 'orange'];
 	const [selectedVariantId, setSelectedVariantId] = useState(hasVariants && !requireVariant ? variants[0]?.id || '' : '');
 	const [textOption, setTextOption] = useState('');
 	const [nfcIcon, setNfcIcon] = useState('person');
@@ -247,10 +254,12 @@ export default function ProductPurchase({
 	const variantLabel = selectedVariant?.label;
 	const outOfStock = trackStock && unitStock <= 0;
 	const disabled = outOfStock || !variantValid || !personalizationValid || !colorValid || faceUploading;
+	const variantOptionGroup = variants[0]?.optionGroup;
+	const selectVariantLabel = variantOptionGroup ? `Select a ${variantOptionGroup}` : 'Select an Option';
 	const buttonLabel = outOfStock
 		? 'Out of Stock'
 		: !variantValid
-			? 'Select a Colour'
+			? selectVariantLabel
 			: faceUploading
 				? 'Uploading photo...'
 				: !colorValid
@@ -444,7 +453,19 @@ export default function ProductPurchase({
 					{personalizationType === 'text' && !embeddedNfcOnly && !initialsOrIconOnly && (
 						<div style={{ display: 'grid', gap: '0.5rem' }}>
 							<label style={{ fontSize: '0.8125rem', color: 'var(--color-text-secondary)' }}>Enter text for top of product:</label>
-							<input type="text" value={textOption} onChange={(e) => setTextOption(e.target.value)} placeholder="Your text (max 6 chars)" maxLength={6} style={{ width: '100%', padding: '0.625rem 0.875rem', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-sm)', fontFamily: 'var(--font-primary)', fontSize: '0.875rem' }} />
+							<input
+								type="text"
+								value={textOption}
+								onChange={(e) => setTextOption(e.target.value)}
+								placeholder={slug === 'racksafe9' ? 'Your name or word (around 7 chars suggested)' : 'Your text (max 6 chars)'}
+								maxLength={slug === 'racksafe9' ? undefined : 6}
+								style={{ width: '100%', padding: '0.625rem 0.875rem', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-sm)', fontFamily: 'var(--font-primary)', fontSize: '0.875rem' }}
+							/>
+							{slug === 'racksafe9' && (
+								<span style={{ fontSize: '0.75rem', color: 'var(--color-text-tertiary)' }}>
+									No hard character limit, though long names become impossible to fit/print cleanly — we suggest around 7 characters.
+								</span>
+							)}
 						</div>
 					)}
 

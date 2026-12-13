@@ -110,8 +110,15 @@ export function resolveMediaUrl(image: any): string | undefined {
 	}
 	if (typeof image.src === "string") {
 		const normalized = normalizeImageUrl(image.src);
-		if (normalized && OPTIMIZED_PRODUCT_MEDIA_URLS[normalized]) {
+		if (!normalized) return undefined;
+		if (OPTIMIZED_PRODUCT_MEDIA_URLS[normalized]) {
 			return OPTIMIZED_PRODUCT_MEDIA_URLS[normalized];
+		}
+		const keyFromPath = normalized.startsWith("/_emdash/api/media/file/")
+			? normalized.slice("/_emdash/api/media/file/".length)
+			: undefined;
+		if (keyFromPath && OPTIMIZED_PRODUCT_MEDIA_URLS[keyFromPath]) {
+			return OPTIMIZED_PRODUCT_MEDIA_URLS[keyFromPath];
 		}
 		return normalized;
 	}

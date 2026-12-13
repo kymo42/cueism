@@ -11,6 +11,7 @@ import {
 	getBaseWeightGrams,
 	getCuratedProductGallery,
 	getPriceRange,
+	getProductCustomizationSummary,
 	getProductVariants,
 	getTrackStock,
 } from "../../utils/products";
@@ -61,14 +62,15 @@ const COLOUR_REQUEST = new Set(["chalkable"]);
 const LOGO_UPLOAD = new Set(["chalkable"]);
 
 // Products that display variants as radio buttons instead of a dropdown
-const RADIO_VARIANTS = new Set(["safe9", "chalkable"]);
+const RADIO_VARIANTS = new Set(["safe9", "chalkable", "racksafe9"]);
 // Products that require an explicit variant pick before adding to cart.
-const REQUIRE_VARIANT = new Set(["safe9"]);
+const REQUIRE_VARIANT = new Set(["safe9", "racksafe9"]);
 // Products that track stock per-variant and show remaining counts.
 const TRACK_STOCK = new Set(["safe9"]);
 // EMBEDDED_NFC_ONLY, INITIALS_OR_ICON_ONLY, LOGO_SURCHARGE and
 // LOGO_SURCHARGE_BY_VARIANT now live in utils/surcharges.ts so the cart price and
 // the Stripe checkout amount share one source of truth.
+const customization = getProductCustomizationSummary(productKey, product.data);
 const requireVariant = REQUIRE_VARIANT.has(productKey);
 
 // First colour variant drives the default gallery image for colour products.
@@ -209,6 +211,7 @@ const productJsonLd = buildProduct(product, Astro.url.origin);
 				hasTextOption={hasTextOption}
 				hasNfcOption={hasNfcOption}
 				nogennColours={nogennColours}
+				colors={customization.colors}
 				showColor={showColor}
 				allowColourRequest={allowColourRequest}
 				allowLogoUpload={allowLogoUpload}

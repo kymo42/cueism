@@ -374,7 +374,7 @@
 				"data": {
 					"title": "Rac9safe",
 					"sku": "RCK-009",
-					"price": 2100,
+					"price": 2900,
 					"compare_at_price": null,
 					"track_stock": true,
 					"stock": 15,
@@ -388,9 +388,8 @@
 						}
 					},
 					"variants": [
-						{ "id": "rs9-cueism", "label": "Cueism (no personalization)", "option_group": "Personalisation", "option_value": "cueism", "price": 2100, "stock": 8, "enabled": true },
-						{ "id": "rs9-text", "label": "Text/Name", "option_group": "Personalisation", "option_value": "text", "price": 2900, "stock": 4, "enabled": true },
-						{ "id": "rs9-icon-rfid", "label": "Icon + RFID", "option_group": "Personalisation", "option_value": "icon+rfid", "price": 3000, "stock": 3, "enabled": true }
+						{ "id": "racksafe9-8ball", "label": "8ball", "option_group": "Rack Type", "option_value": "8ball", "price": 2900, "stock": 9999, "weight_grams": 162, "sku": "RCK-009-8", "enabled": true },
+						{ "id": "racksafe9-10ball", "label": "10ball", "option_group": "Rack Type", "option_value": "10ball", "price": 2900, "stock": 9999, "weight_grams": 162, "sku": "RCK-009-10", "enabled": true }
 					],
 					"excerpt": "Protection for your 9-ball Magick Rack. Eco-friendly, locally made in Sydney.",
 					"content": [
